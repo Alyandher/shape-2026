@@ -808,7 +808,7 @@ const SEMANAS = [
           "obs": "Puxar para o peito"
         },
         {
-          "nome": "Peck deck (voador)",
+          "nome": "Crucifixo máquina",
           "s": 3,
           "r": "10-12",
           "obs": "Fecha os braços na frente do peito"
@@ -820,28 +820,28 @@ const SEMANAS = [
           "obs": "Peito colado no apoio"
         },
         {
-          "nome": "Elevação lateral máquina/polia",
+          "nome": "Elevação lateral unilateral na polia",
           "s": 4,
           "r": "12-15",
-          "obs": "Sem balançar"
+          "obs": "Um braço por vez · sem balançar"
         },
         {
-          "nome": "Rosca Scott máquina",
+          "nome": "Rosca Scott unilateral halter 45°",
           "s": 3,
           "r": "10-12",
-          "obs": "Braço apoiado no banco inclinado"
+          "obs": "Um braço por vez no banco de 45° · começar leve"
         },
         {
-          "nome": "Tríceps corda",
+          "nome": "Tríceps barra W invertida",
           "s": 3,
           "r": "10-12",
-          "obs": "Abrir as pontas no final"
+          "obs": "Cotovelos fixos"
         },
         {
-          "nome": "Pallof press",
+          "nome": "Abdominal máquina",
           "s": 3,
           "r": "10",
-          "obs": "Por lado: estica os braços e não deixa o tronco girar",
+          "obs": "Leve · solte o ar · pare se aparecer relevo ou dor",
           "hernia": true
         }
       ]
@@ -957,6 +957,13 @@ const SEMANAS = [
       "nota": "Fase de volume. Deixe 1 a 2 repetições sobrando e solte o ar no esforço. Começar leve nos exercícios marcados.",
       "exercicios": [
         {
+          "nome": "Levantamento terra",
+          "s": 3,
+          "r": "8-10",
+          "obs": "Pouco peso · solte o ar na subida, sem prender · pare se aparecer relevo ou dor",
+          "hernia": true
+        },
+        {
           "nome": "Hack ou agachamento Smith",
           "s": 3,
           "r": "10-12",
@@ -1063,8 +1070,10 @@ function getLastPesos(exNome) {
 
 function initSession(sem, dia) {
   const key = sessionKey(sem, dia);
-  if (sessions[key]) return;
   const exs = getExs(dia);
+  const prev = sessions[key];
+  const semFeito = prev && !Object.values(prev.exData || {}).some(e => (e.series || []).some(s => s.done));
+  if (prev && !(semFeito && Object.keys(prev.exData || {}).length !== exs.length)) return;
   const exData = {};
   exs.forEach((ex, i) => {
     const lastP = getLastPesos(ex.nome);
