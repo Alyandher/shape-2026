@@ -1332,6 +1332,8 @@ function toggleSet(exIdx, setIdx) {
 
   if (s.done) {
     if (!sess.startTime) sess.startTime = new Date().toISOString();
+    // série marcada até 20 min depois do fim = treino continuou, o relógio volta a contar
+    if (sess.fimOriginal && Date.now() - new Date(sess.fimOriginal) < 20 * 60000) sess.fimOriginal = null;
     const ex = getExs(currentDay)[exIdx];
     if (!s.reps) s.reps = ex.r === 'max' ? '8' : ex.r;
     startTimer();
@@ -1403,11 +1405,11 @@ function skipTimer() {
 function openModal() {
   if (!confirm('Finalizar este treino agora? Se precisar, dá pra reabrir depois tocando nele no Histórico.')) return;
   const sess = getSess();
-  sess.endTime = new Date().toISOString();
+  sess.endTime = sess.fimOriginal || new Date().toISOString();
   const exs = getExs(currentDay);
   const sem = getSemana();
 
-  const today = new Date().toLocaleDateString('pt-BR', {
+  const today = new Date(sess.endTime).toLocaleDateString('pt-BR', {
     weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric'
   });
 
@@ -1448,7 +1450,7 @@ function openModal() {
 
   exportText = lines.filter(l => l !== undefined).join('\n');
 
-  const histEntry = { date: new Date().toLocaleDateString('pt-BR'), dia: currentDay,
+  const histEntry = { date: new Date(sess.endTime).toLocaleDateString('pt-BR'), dia: currentDay,
     diaNome: getDia(currentDay).nome, semana: sem.num, startTime: sess.startTime,
     endTime: sess.endTime, doneSets, totalSets, exData: {} };
   exs.forEach((ex, i) => { histEntry.exData[ex.nome] = sess.exData[i].series; });
@@ -1557,7 +1559,8 @@ function editHistEntry(date, dia, semana) {
   exs.forEach((ex, i) => {
     exData[i] = { series: (entry.exData[ex.nome] || []).map(s => ({ ...s })) };
   });
-  sessions[key] = { exData, startTime: entry.startTime, endTime: null };
+  // guarda o fim original: corrigir um treino depois não pode aumentar a duração
+  sessions[key] = { exData, startTime: entry.startTime, endTime: null, fimOriginal: entry.endTime || null };
   saveLocalSessions();
 
   renderAll();

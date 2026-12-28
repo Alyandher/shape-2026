@@ -1,4 +1,4 @@
-const CACHE = 'shape2026-v3';
+const CACHE = 'shape2026-v4';
 const CORE = ['./', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
