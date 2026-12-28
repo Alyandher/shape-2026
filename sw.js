@@ -1,4 +1,4 @@
-const CACHE = 'shape2026-v2';
+const CACHE = 'shape2026-v3';
 const CORE = ['./', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
@@ -15,8 +15,6 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url);
-  if (url.hostname.includes('supabase.co')) return;
   e.respondWith(
     caches.match(e.request).then(cached => {
       const fresh = fetch(e.request).then(res => {

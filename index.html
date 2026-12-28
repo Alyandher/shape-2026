@@ -63,18 +63,6 @@
       gap: 6px;
     }
 
-    .sync-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--t3);
-      display: inline-block;
-      transition: background 0.3s;
-      flex-shrink: 0;
-    }
-    .sync-dot.syncing { background: var(--amber); animation: pulse-dot 1s ease-in-out infinite; }
-    .sync-dot.synced  { background: var(--green); }
-    .sync-dot.error   { background: #EF4444; }
     @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.3} }
 
     .wk-info {
@@ -354,8 +342,8 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* ── HERNIA WARNING ── */
-    .hernia-warn {
+    /* ── AVISO DE ESFORÇO ── */
+    .alerta-warn {
       font-size: 12px;
       color: var(--amber);
       background: rgba(245,158,11,0.08);
@@ -572,7 +560,7 @@
 
 <header id="hdr">
   <div class="hdr-top">
-    <span class="brand">Shape 2026 <span id="syncDot" class="sync-dot"></span></span>
+    <span class="brand">Shape 2026</span>
     <span class="wk-info" id="wkInfo"></span>
   </div>
   <div class="prog-row">
@@ -610,35 +598,6 @@
 <div id="hist"></div>
 
 <script>
-// ─── SUPABASE ─────────────────────────────────────────────────────────────────
-
-const SB_URL = 'https://rctdenydtdccgxkbpwki.supabase.co';
-const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjdGRlbnlkdGRjY2d4a2Jwd2tpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg4NDM0MzUsImV4cCI6MjA3NDQxOTQzNX0.pel_rmKgxOZFCUjaxyfxZXnYNDcCkoFZpYA03kYDbaE';
-const SB_USER = 'alyandher';
-const SB_HEADERS = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' };
-
-async function sbGet(key) {
-  try {
-    const r = await fetch(
-      `${SB_URL}/rest/v1/workout_data?user_id=eq.${SB_USER}&key=eq.${key}&select=data,updated_at`,
-      { headers: SB_HEADERS }
-    );
-    if (!r.ok) return null;
-    const rows = await r.json();
-    return rows[0] || null;
-  } catch { return null; }
-}
-
-async function sbSet(key, data) {
-  try {
-    await fetch(`${SB_URL}/rest/v1/workout_data`, {
-      method: 'POST',
-      headers: { ...SB_HEADERS, Prefer: 'resolution=merge-duplicates' },
-      body: JSON.stringify({ user_id: SB_USER, key, data, updated_at: new Date().toISOString() })
-    });
-  } catch {}
-}
-
 // ─── PLAN ─────────────────────────────────────────────────────────────────────
 
 const SEMANAS = [
@@ -653,11 +612,11 @@ const SEMANAS = [
         nome: 'Peito Superior',
         nota: 'Fase enxuta — volume reduzido até a fase ruim passar. Reativar o peitoral com controle total, sem ego.',
         exercicios: [
-          { nome: 'Supino inclinado barra',  s:2, r:'8',   obs:'Principal — controle na descida',               hernia:true },
+          { nome: 'Supino inclinado barra',  s:2, r:'8',   obs:'Principal — controle na descida',               alerta:true },
           { nome: 'Supino inclinado halter', s:2, r:'10',  obs:'Sentir o peitoral, não o ombro' },
           { nome: 'Crucifixo inclinado',     s:2, r:'12',  obs:'Cotovelo levemente flexionado' },
           { nome: 'Crossover baixo→alto',    s:2, r:'15',  obs:'Polias embaixo, fecha como abraço' },
-          { nome: 'Paralelas',               s:2, r:'max', obs:'Para antes da falha — atenção à hérnia', hernia:true, corp:true }
+          { nome: 'Paralelas',               s:2, r:'max', obs:'Para antes da falha — com atenção', alerta:true, corp:true }
         ]
       },
       ter: {
@@ -673,7 +632,7 @@ const SEMANAS = [
       },
       qui: {
         nome: 'Pernas',
-        nota: 'Zero carga axial na hérnia — só isoladores com apoio total de costas. Sem Leg press, Hack, agachamento ou terra.',
+        nota: 'Zero carga axial — só isoladores com apoio total de costas. Sem Leg press, Hack, agachamento ou terra.',
         exercicios: [
           { nome: 'Cadeira extensora',   s:3, r:'15', obs:'Costas 100% apoiadas · soltar o ar no esforço · finalizar contração no topo' },
           { nome: 'Mesa flexora',        s:3, r:'12', obs:'Costas 100% apoiadas · controle na descida, sem tranco' },
@@ -724,11 +683,11 @@ const SEMANAS = [
         nome: 'Peito Superior',
         nota: 'Fase enxuta — volume reduzido até a fase ruim passar. Sem meta de carga fixa: usa o peso que o corpo aguentar hoje.',
         exercicios: [
-          { nome: 'Supino inclinado barra',  s:3, r:'8',   obs:'kg total (barra + anilhas) · controle na descida, sem forçar carga', hernia:true },
+          { nome: 'Supino inclinado barra',  s:3, r:'8',   obs:'kg total (barra + anilhas) · controle na descida, sem forçar carga', alerta:true },
           { nome: 'Supino inclinado halter', s:3, r:'10',  obs:'kg por halter · sentir o peitoral, não o ombro' },
           { nome: 'Crucifixo inclinado',     s:3, r:'12',  obs:'kg por halter · cotovelo levemente flexionado' },
           { nome: 'Crossover baixo→alto',    s:2, r:'15',  obs:'kg por polia · fecha como abraço' },
-          { nome: 'Paralelas',               s:2, r:'max', obs:'Para antes da falha — atenção à hérnia', hernia:true, corp:true }
+          { nome: 'Paralelas',               s:2, r:'max', obs:'Para antes da falha — com atenção', alerta:true, corp:true }
         ]
       },
       ter: {
@@ -744,7 +703,7 @@ const SEMANAS = [
       },
       qui: {
         nome: 'Pernas',
-        nota: 'Zero carga axial na hérnia — só isoladores com apoio total de costas. Foco em manter, não em bater recorde: sem comida sobrando, o corpo não recupera pra progredir com segurança.',
+        nota: 'Zero carga axial — só isoladores com apoio total de costas. Foco em manter, não em bater recorde: sem comida sobrando, o corpo não recupera pra progredir com segurança.',
         exercicios: [
           { nome: 'Cadeira extensora',   s:4, r:'15',    obs:'Costas 100% apoiadas · soltar o ar no esforço · finalizar contração no topo' },
           { nome: 'Mesa flexora',        s:4, r:'12',    obs:'Costas 100% apoiadas · controle na descida, sem tranco' },
@@ -842,7 +801,7 @@ const SEMANAS = [
           "s": 3,
           "r": "10",
           "obs": "Carga baixa, ou no chão sem peso · solte o ar · pare se aparecer relevo ou dor",
-          "hernia": true
+          "alerta": true
         }
       ]
     },
@@ -855,7 +814,7 @@ const SEMANAS = [
           "s": 4,
           "r": "10-12",
           "obs": "Começar leve · não travar o joelho",
-          "hernia": true
+          "alerta": true
         },
         {
           "nome": "Mesa flexora",
@@ -886,14 +845,14 @@ const SEMANAS = [
           "s": 3,
           "r": "8",
           "obs": "Por lado: braço e perna opostos, devagar",
-          "hernia": true
+          "alerta": true
         },
         {
           "nome": "Prancha lateral joelhos apoiados",
           "s": 3,
           "r": "20-30s",
           "obs": "Por lado, respirando",
-          "hernia": true
+          "alerta": true
         }
       ]
     },
@@ -948,7 +907,7 @@ const SEMANAS = [
           "s": 3,
           "r": "20-30s",
           "obs": "Só com joelhos apoiados",
-          "hernia": true
+          "alerta": true
         }
       ]
     },
@@ -961,14 +920,14 @@ const SEMANAS = [
           "s": 3,
           "r": "8-10",
           "obs": "Pouco peso · solte o ar na subida, sem prender · pare se aparecer relevo ou dor",
-          "hernia": true
+          "alerta": true
         },
         {
           "nome": "Hack ou agachamento Smith",
           "s": 3,
           "r": "10-12",
           "obs": "Leve · cuidado com o joelho",
-          "hernia": true
+          "alerta": true
         },
         {
           "nome": "Cadeira flexora",
@@ -981,7 +940,7 @@ const SEMANAS = [
           "s": 3,
           "r": "10-12",
           "obs": "Começar leve",
-          "hernia": true
+          "alerta": true
         },
         {
           "nome": "Cadeira adutora",
@@ -1006,7 +965,7 @@ const SEMANAS = [
           "s": 3,
           "r": "10",
           "obs": "Por lado, sem girar o tronco",
-          "hernia": true
+          "alerta": true
         }
       ]
     }
@@ -1104,23 +1063,7 @@ function loadLocalSessions() {
   try { return JSON.parse(localStorage.getItem('shape2026_sessions') || '{}'); } catch { return {}; }
 }
 
-let _syncTimer = null;
-function scheduleSyncSessions() {
-  saveLocalSessions();
-  clearTimeout(_syncTimer);
-  _syncTimer = setTimeout(async () => {
-    setSyncDot('syncing');
-    await sbSet('sessions', sessions);
-    setSyncDot('synced');
-  }, 1500);
-}
-
-// ─── SYNC HELPERS ─────────────────────────────────────────────────────────────
-
-function setSyncDot(state) {
-  const el = document.getElementById('syncDot');
-  if (el) el.className = `sync-dot ${state}`;
-}
+// ─── CÓPIA DE SEGURANÇA (arquivo, sem nuvem) ──────────────────────────────────
 
 function mergeSessions(local, remote) {
   const keys = new Set([...Object.keys(local || {}), ...Object.keys(remote || {})]);
@@ -1152,6 +1095,84 @@ function mergeHist(local, remote) {
   return merged;
 }
 
+function limparTexto(v) {
+  if (typeof v === 'string') return v.replace(/[<>"'`]/g, '');
+  if (Array.isArray(v)) return v.map(limparTexto);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, limparTexto(x)]));
+  return v;
+}
+
+async function salvarCopia() {
+  const hoje = new Date();
+  const dados = { app: 'shape2026', versao: 1, salvoEm: hoje.toISOString(), hist: loadHist(), sessions };
+  const dia = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+  const file = new File([JSON.stringify(dados)], `shape2026-${dia}.json`, { type: 'application/json' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: file.name });
+    } else {
+      baixarArquivo(file);
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    baixarArquivo(file);
+  }
+  try { localStorage.setItem('shape2026_ultima_copia', hoje.toISOString()); } catch {}
+  renderHist();
+}
+
+function baixarArquivo(file) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+async function restaurarCopia(input) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  let d;
+  try {
+    d = JSON.parse(await file.text());
+    // aceita também a cópia antiga da nuvem: lista de { key, data }
+    if (Array.isArray(d)) d = Object.fromEntries(d.map(x => [x.key, x.data]));
+  } catch { alert('Não consegui ler esse arquivo. Nada foi alterado.'); return; }
+  const histOk = d && Array.isArray(d.hist) && d.hist.every(h => h && /^\d{2}\/\d{2}\/\d{4}$/.test(h.date)
+    && /^[a-z]{3}$/.test(h.dia) && Number.isInteger(h.semana) && h.exData && typeof h.exData === 'object');
+  if (!histOk) { alert('Esse arquivo não é uma cópia do Shape 2026. Nada foi alterado.'); return; }
+  const antes = loadHist().length;
+  const hist = mergeHist(limparTexto(d.hist), loadHist());
+  // não traz de volta sessão que já foi finalizada
+  const remotas = {};
+  if (d.sessions && typeof d.sessions === 'object') {
+    Object.entries(limparTexto(d.sessions)).forEach(([k, x]) => {
+      if (x && x.exData && !hist.some(h => h.startTime && h.startTime === x.startTime)) remotas[k] = x;
+    });
+  }
+  saveLocalHist(hist);
+  sessions = mergeSessions(remotas, sessions);
+  saveLocalSessions();
+  renderAll();
+  alert(`Cópia restaurada. Treinos no histórico: ${antes} antes, ${hist.length} agora.`);
+}
+
+function blocoCopia() {
+  const u = localStorage.getItem('shape2026_ultima_copia');
+  const dias = u ? Math.floor((Date.now() - new Date(u)) / 86400000) : null;
+  const txt = u ? `Última cópia: ${new Date(u).toLocaleDateString('pt-BR')}${dias >= 7 ? ' · hora de salvar outra' : ''}` : 'Nenhuma cópia salva ainda';
+  return `<div style="padding:0 16px 16px">
+    <div class="hist-title">Cópia de segurança</div>
+    <div style="font-size:13px;color:var(--t3);margin-bottom:10px">Os treinos ficam só neste aparelho. ${txt}.</div>
+    <button class="btn-copy" onclick="salvarCopia()">Salvar cópia</button>
+    <button class="btn-close-m" onclick="document.getElementById('arqCopia').click()">Restaurar cópia</button>
+    <input type="file" id="arqCopia" accept=".json,application/json" style="display:none" onchange="restaurarCopia(this)">
+  </div>`;
+}
+
 // ─── HISTORY ──────────────────────────────────────────────────────────────────
 
 function loadHist() {
@@ -1167,7 +1188,6 @@ function saveToHist(entry) {
   hist.push(entry);
   if (hist.length > 60) hist.splice(0, hist.length - 60);
   saveLocalHist(hist);
-  sbSet('hist', hist);
 }
 
 // ─── RENDER ───────────────────────────────────────────────────────────────────
@@ -1261,7 +1281,7 @@ function renderMain() {
 
     html += `
       <div class="ex-card${isDone ? ' is-done' : ''}" id="ex${i}">
-        ${ex.hernia ? `<div class="hernia-warn">⚠️ Soltar o ar no esforço. Parar se sentir dor ou pressão.</div>` : ''}
+        ${ex.alerta ? `<div class="alerta-warn">⚠️ Soltar o ar no esforço. Parar se sentir dor ou pressão.</div>` : ''}
         <div class="ex-title-row">
           <div class="ex-left">
             <div class="ex-name">
@@ -1271,7 +1291,7 @@ function renderMain() {
             <div class="ex-obs">${ex.obs}</div>
             <div class="ex-meta">
               <span class="badge badge-blue">${ex.s}×${ex.r}</span>
-              ${ex.hernia ? '<span class="badge badge-amber">⚠️ hérnia</span>' : ''}
+              ${ex.alerta ? '<span class="badge badge-amber">⚠️ atenção</span>' : ''}
             </div>
           </div>
         </div>
@@ -1301,7 +1321,7 @@ function upVal(exIdx, setIdx, field, val) {
   const sess = getSess();
   if (sess.exData[exIdx] && sess.exData[exIdx].series[setIdx]) {
     sess.exData[exIdx].series[setIdx][field] = val;
-    scheduleSyncSessions();
+    saveLocalSessions();
   }
 }
 
@@ -1317,7 +1337,7 @@ function toggleSet(exIdx, setIdx) {
     startTimer();
   }
 
-  scheduleSyncSessions();
+  saveLocalSessions();
   renderMain();
 
   const card = document.getElementById(`ex${exIdx}`);
@@ -1335,7 +1355,7 @@ function addSet(exIdx) {
   const existing = sess.exData[exIdx].series;
   const lastPeso = existing.length ? existing[existing.length-1].peso : '';
   existing.push({ peso: lastPeso, reps: ex.r === 'max' ? '' : ex.r, done: false });
-  scheduleSyncSessions();
+  saveLocalSessions();
   renderMain();
 }
 
@@ -1344,7 +1364,7 @@ function removeSet(exIdx, setIdx) {
   const series = sess.exData[exIdx].series;
   if (series.length <= 1) return;
   series.splice(setIdx, 1);
-  scheduleSyncSessions();
+  saveLocalSessions();
   renderMain();
 }
 
@@ -1438,7 +1458,6 @@ function openModal() {
   const key = sessionKey(semanaNum, currentDay);
   delete sessions[key];
   saveLocalSessions();
-  sbSet('sessions', sessions);
 
   _justFinished = true;
   document.getElementById('exportBox').textContent = exportText;
@@ -1504,7 +1523,7 @@ function renderHist() {
   const el = document.getElementById('hist');
 
   if (!hist.length) {
-    el.innerHTML = `<div style="padding:0 16px 16px"><div class="hist-title">Histórico</div><div class="empty-hist">Nenhum treino registrado ainda</div></div>`;
+    el.innerHTML = `<div style="padding:0 16px 16px"><div class="hist-title">Histórico</div><div class="empty-hist">Nenhum treino registrado ainda</div></div>` + blocoCopia();
     return;
   }
 
@@ -1518,7 +1537,7 @@ function renderHist() {
       <span class="hi-stat">${h.doneSets || 0}/${h.totalSets || 0} séries</span>
     </div>`;
   });
-  el.innerHTML = html + '</div>';
+  el.innerHTML = html + '</div>' + blocoCopia();
 }
 
 function editHistEntry(date, dia, semana) {
@@ -1529,7 +1548,6 @@ function editHistEntry(date, dia, semana) {
   const entry = hist[idx];
   hist.splice(idx, 1);
   saveLocalHist(hist);
-  sbSet('hist', hist);
 
   semanaNum = entry.semana;
   currentDay = entry.dia;
@@ -1541,7 +1559,6 @@ function editHistEntry(date, dia, semana) {
   });
   sessions[key] = { exData, startTime: entry.startTime, endTime: null };
   saveLocalSessions();
-  sbSet('sessions', sessions);
 
   renderAll();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1557,44 +1574,12 @@ document.addEventListener('touchmove', e => {
   }
 }, { passive: false });
 
-// ─── INIT WITH SYNC ───────────────────────────────────────────────────────────
+// ─── INÍCIO ───────────────────────────────────────────────────────────────────
 
-async function initWithSync() {
-  // 1. Load local data and render immediately
-  sessions = loadLocalSessions();
-  renderAll();
-
-  // 2. Fetch Supabase in background
-  setSyncDot('syncing');
-  try {
-    const [remSessRow, remHistRow] = await Promise.all([
-      sbGet('sessions'),
-      sbGet('hist')
-    ]);
-
-    let changed = false;
-
-    if (remHistRow && Array.isArray(remHistRow.data) && remHistRow.data.length) {
-      const merged = mergeHist(loadHist(), remHistRow.data);
-      saveLocalHist(merged);
-      changed = true;
-    }
-
-    if (remSessRow && remSessRow.data && typeof remSessRow.data === 'object') {
-      sessions = mergeSessions(sessions, remSessRow.data);
-      saveLocalSessions();
-      changed = true;
-    }
-
-    if (changed) renderAll();
-    setSyncDot('synced');
-  } catch {
-    setSyncDot('error');
-    setTimeout(() => setSyncDot(''), 4000);
-  }
-}
-
-initWithSync();
+sessions = loadLocalSessions();
+renderAll();
+// pede ao navegador para não apagar os treinos quando faltar espaço
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 // ─── SERVICE WORKER ───────────────────────────────────────────────────────────
 
